@@ -1,0 +1,33 @@
+SqlConnection dataBase = new SqlConnection
+dataBase.State == System.Data.ConnectionState.Closed
+public SqlConnection GetConnection()
+
+string.IsNullOrWhiteSpace(name)
+ SqlDataAdapter sqlDataAdapter = new SqlDataAdapter();
+ DataTable dataTable = new DataTable();
+string queryString = $"";
+SqlCommand sqlCommand = new SqlCommand(queryString, dataBase.GetConnection());
+sqlDataAdapter.SelectCommand = sqlCommand;
+sqlDataAdapter.Fill(dataTable);
+if (dataTable.Rows.Count == 1)
+
+dataBase.connectionOpen();
+sqlCommand.ExecuteNonQuery();
+dataBase.connectionClose();
+
+dataGridView1.Columns.Clear();
+dataGridView1.Columns.Add("id", "ид");
+int index = e.RowIndex;
+if (index >= 0)
+{
+    DataGridViewRow row = dataGridView1.Rows[index];
+    textBox1.Text = row.Cells[0].Value.ToString();
+
+SqlCommand sqlCommand = new SqlCommand(queryString, dataBase.GetConnection());
+dataBase.connectionOpen();
+SqlDataReader sqlDataReader = sqlCommand.ExecuteReader();
+while (sqlDataReader.Read())
+{
+    if (queryString.Contains("пользователи"))
+    {
+        dataGridView.Rows.Add(sqlDataReader.GetInt32(0), 
