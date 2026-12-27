@@ -1,0 +1,108 @@
+private void buttonRegEnter_Click(object sender, EventArgs e)
+{
+    var name = textBoxRegName.Text;
+    var login = textBoxRegLogin.Text;
+    var password = textBoxRegPass.Text;
+
+    if (string.IsNullOrWhiteSpace(name)) // проверка на пустые поля
+    {
+        MessageBox.Show("Ошибка, введите имя !", "Ошибка !", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+    if (string.IsNullOrWhiteSpace(login))
+    {
+        MessageBox.Show("Ошибка, введите логин !", "Ошибка !", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+    if (string.IsNullOrWhiteSpace(password))
+    {
+        MessageBox.Show("Ошибка, введите пароль !", "Ошибка !", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+
+    SqlDataAdapter sqlDataAdapter = new SqlDataAdapter(); // создание окружения для базы данных
+    DataTable dataTable = new DataTable();
+
+    string queryString = $"select * from [пользователи] where [логин] = '{login}'";
+    SqlCommand sqlCommand = new SqlCommand(queryString, dataBase.GetConnection());
+
+    sqlDataAdapter.SelectCommand = sqlCommand;
+    sqlDataAdapter.Fill(dataTable);
+
+    if (dataTable.Rows.Count == 1)
+    {
+        MessageBox.Show("Пользователь с таким логином уже существует !\nПопробуйте еще раз !", "Ошибка !", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+
+    try
+    {
+        queryString = $"insert into [пользователи] values ('{name}', '{login}', '{password}', 1)";
+        sqlCommand = new SqlCommand(queryString, dataBase.GetConnection());
+
+        dataBase.connectionOpen();
+        sqlCommand.ExecuteNonQuery();
+        dataBase.connectionClose();
+
+        MessageBox.Show($"Добро пожаловать, {name} !\nВы успешно зарегистрировались", "Успешно !", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    } catch
+    {
+        MessageBox.Show("Неудачная попытка !\nПожалуйста, попробуйте еще раз.", "Ошибка !", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+
+    FormMain formMain = new FormMain(); // переход на новую страницу после регистрации
+    Hide();
+    formMain.ShowDialog();
+    Close();
+    return;
+}
+
+
+
+
+
+private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+{
+    int index = e.RowIndex;
+    if (index >= 0)
+    {
+        DataGridViewRow row = dataGridView1.Rows[index];
+        textBox1.Text = row.Cells[0].Value.ToString();
+        textBox2.Text = row.Cells[1].Value.ToString();
+        textBox3.Text = row.Cells[2].Value.ToString();
+        textBox4.Text = row.Cells[3].Value.ToString();
+        textBox5.Text = row.Cells[4].Value.ToString();
+
+
+    }
+    return;
+}
+
+private void refreshDataBase(DataGridView dataGridView, string queryString)
+{
+    SqlCommand sqlCommand = new SqlCommand(queryString, dataBase.GetConnection());
+    dataBase.connectionOpen();
+    SqlDataReader sqlDataReader = sqlCommand.ExecuteReader();
+    while (sqlDataReader.Read())
+    {
+        if (queryString.Contains("пользователи"))
+        {
+            dataGridView.Rows.Add(sqlDataReader.GetInt32(0), sqlDataReader.GetString(1), sqlDataReader.GetString(2), sqlDataReader.GetString(3), sqlDataReader.GetString(4));
+        }
+    }
+    dataBase.connectionClose();
+}
+
+private void buttonRegEnter_Click(object sender, EventArgs e)
+{
+    dataGridView1.Columns.Clear();
+
+    dataGridView1.Columns.Add("id", "ид");
+    dataGridView1.Columns.Add("name", "имя");
+    dataGridView1.Columns.Add("login", "логин");
+    dataGridView1.Columns.Add("password", "пароль");
+    dataGridView1.Columns.Add("id_role", "роль");
+    refreshDataBase(dataGridView1, $"select [пользователи].[ид], [пользователи].[имя], [пользователи].[логин], [пользователи].[пароль], [роли].[роль] from [пользователи] JOIN [роли] ON [пользователи].[ид_роли] = [роли].[ид]");
+    return;
+}
